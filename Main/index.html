@@ -1,0 +1,451 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maze Game - Backtracking Visualizer</title>
+  <style>
+    body {
+      background: #4fc968;
+      font-family: 'Lucida Sans', Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .main-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      gap: 32px;
+    }
+    .side-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-width: 180px;
+      height: 100%;
+    }
+    .side-left {
+      align-items: flex-end;
+    }
+    .side-right {
+      align-items: flex-start;
+    }
+    .center-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-width: 420px;
+    }
+    .game-title {
+      margin-bottom: 10px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 2em;
+      color: #463234;
+    }
+    .content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #mazeCanvas {
+      margin: 0 auto;
+      background-color: #7FA347;
+      border: 5px solid #4E6227;
+      border-radius: 10px;
+      display: block;
+      box-shadow: 0 0 16px #0002;
+    }
+    .startbtn {
+      margin-top: 18px;
+      margin-bottom: 18px;
+      align-self: center;
+      background: #af4c91;
+      color: white;
+      font-size: 18px;
+      padding: 12px 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px #0002;
+      transition: background 0.2s;
+    }
+    .startbtn:hover {
+      background: #64035f;
+    }
+    .movebox {
+      margin-top: 10px;
+      background: #FFD700;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px #0002;
+      padding: 16px 24px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 320px;
+      transition: box-shadow 0.2s;
+    }
+    .movebox:hover {
+      box-shadow: 0 0 24px #1E90FF;
+    }
+    .movebox-label {
+      font-weight: bold;
+      color: #463234;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    .move-btn-row {
+      display: flex;
+      gap: 18px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    .move-btn {
+      background: #af4c91;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      padding: 10px 24px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0002;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .move-btn:hover {
+      background: #1E90FF;
+      color: #FFD700;
+      transform: scale(1.08);
+    }
+    .msgbox {
+      position: absolute;
+      width: 250px;
+      height: 120px;
+      top: 50%;
+      left: 65%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+      background: #1E90FF;
+      border-radius: 15px;
+      border: 5px solid #FFD700;
+      z-index: 1;
+      text-align: center;
+      box-shadow: 0 0 14px #0003;
+      visibility: hidden;
+    }
+    .howto-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .howto-label {
+      background: #FFD700;
+      color: #463234;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0002;
+      transition: background 0.2s;
+    }
+    .howto-label:hover {
+      background: #1E90FF;
+      color: white;
+    }
+    .howto-box {
+      visibility: hidden;
+      opacity: 0;
+      width: 320px;
+      background: #1E90FF;
+      color: white;
+      text-align: left;
+      border-radius: 10px;
+      padding: 16px;
+      position: absolute;
+      z-index: 2;
+      top: 40px;
+      left: 0;
+      box-shadow: 0 0 12px #0003;
+      border: 3px solid #FFD700;
+      transition: opacity 0.3s;
+    }
+    .howto-container:hover .howto-box {
+      visibility: visible;
+      opacity: 1;
+    }
+    .howto-box ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 16px;
+    }
+    .menubar-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="side-info side-left">
+      <div class="howto-container">
+        <div class="howto-label">How to Play</div>
+        <div class="howto-box">
+          <ol>
+            <li>Click <b>Start</b> to generate a maze and activate player controls.</li>
+            <li>Use arrow keys or the directional buttons to navigate from the red circle (start) to the blue circle (end).</li>
+            <li>When the goal is reached, a message with moves count and replay option appears.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="center-content">
+      <h2 class="game-title"><u>Navigate the Labyrinth</u></h2>
+      <div class="content">
+        <div class="msgbox"></div>
+        <canvas id="mazeCanvas" height="400" width="400"></canvas>
+      </div>
+      <button class="startbtn">Start</button>
+    </div>
+    <div class="side-info side-right">
+      <div class="movebox">
+        <div class="movebox-label">Movement Keys</div>
+        <div class="move-btn-row">
+          <button id="btnUp" class="move-btn">Up</button>
+          <button id="btnDown" class="move-btn">Down</button>
+          <button id="btnRight" class="move-btn">Right</button>
+          <button id="btnLeft" class="move-btn">Left</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('mazeCanvas');
+    const pen = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const cellSize = 40;
+    const cols = Math.floor(width / cellSize);
+    const rows = Math.floor(height / cellSize);
+
+    let player = { x: 0, y: 0, color: 'red' };
+    const end = { x: cols - 1, y: rows - 1, color: 'blue' };
+    let trail = [];
+    let points = 0;
+
+    const cells = [];
+    for (let x = 0; x < cols; x++) {
+      cells[x] = [];
+      for (let y = 0; y < rows; y++) {
+        cells[x][y] = null;
+      }
+    }
+
+    class Cell {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.visited = false;
+        this.walls = { top: true, right: true, bottom: true, left: true };
+      }
+      show() {
+        const x = this.x * cellSize;
+        const y = this.y * cellSize;
+        pen.beginPath();
+        if (this.walls.top) {
+          pen.moveTo(x, y);
+          pen.lineTo(x + cellSize, y);
+        }
+        if (this.walls.right) {
+          pen.moveTo(x + cellSize, y);
+          pen.lineTo(x + cellSize, y + cellSize);
+        }
+        if (this.walls.bottom) {
+          pen.moveTo(x + cellSize, y + cellSize);
+          pen.lineTo(x, y + cellSize);
+        }
+        if (this.walls.left) {
+          pen.moveTo(x, y + cellSize);
+          pen.lineTo(x, y);
+        }
+        pen.strokeStyle = 'green';
+        pen.lineWidth = 3;
+        pen.stroke();
+      }
+    }
+
+    function setup() {
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          cells[x][y] = new Cell(x, y);
+        }
+      }
+      generateMaze(0, 0);
+      player.x = 0;
+      player.y = 0;
+      points = 0;
+      trail = [{ x: 0, y: 0 }];
+    }
+
+    function generateMaze(x, y) {
+      let current = cells[x][y];
+      current.visited = true;
+      let directions = shuffle(['top', 'right', 'bottom', 'left']);
+      for (const dir of directions) {
+        const dx = { top: 0, right: 1, bottom: 0, left: -1 }[dir];
+        const dy = { top: -1, right: 0, bottom: 1, left: 0 }[dir];
+        let nx = x + dx,
+          ny = y + dy;
+        if (
+          nx >= 0 &&
+          nx < cols &&
+          ny >= 0 &&
+          ny < rows &&
+          !cells[nx][ny].visited
+        ) {
+          current.walls[dir] = false;
+          cells[nx][ny].walls[
+            { top: 'bottom', right: 'left', bottom: 'top', left: 'right' }[dir]
+          ] = false;
+          generateMaze(nx, ny);
+        }
+      }
+    }
+
+    function draw() {
+      pen.clearRect(0, 0, width, height);
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          cells[x][y].show();
+        }
+      }
+      // Draw trail
+      pen.beginPath();
+      for (let i = 0; i < trail.length; i++) {
+        const tx = trail[i].x * cellSize + cellSize / 2;
+        const ty = trail[i].y * cellSize + cellSize / 2;
+        if (i === 0) pen.moveTo(tx, ty);
+        else pen.lineTo(tx, ty);
+      }
+      pen.strokeStyle = 'white';
+      pen.lineWidth = 4;
+      pen.stroke();
+
+      // Draw player and end
+      drawCircle(player.x, player.y, player.color);
+      drawCircle(end.x, end.y, end.color);
+    }
+
+    function drawCircle(gx, gy, col) {
+      pen.beginPath();
+      pen.arc(
+        gx * cellSize + cellSize / 2,
+        gy * cellSize + cellSize / 2,
+        cellSize / 2 - 5,
+        0,
+        2 * Math.PI
+      );
+      pen.fillStyle = col;
+      pen.fill();
+    }
+
+    function movePlayer(dir) {
+      let px = player.x,
+        py = player.y;
+      switch (dir) {
+        case 'ArrowUp':
+          if (py > 0 && !cells[px][py].walls.top) py--;
+          break;
+        case 'ArrowDown':
+          if (py < rows - 1 && !cells[px][py].walls.bottom) py++;
+          break;
+        case 'ArrowLeft':
+          if (px > 0 && !cells[px][py].walls.left) px--;
+          break;
+        case 'ArrowRight':
+          if (px < cols - 1 && !cells[px][py].walls.right) px++;
+          break;
+      }
+      if (px !== player.x || py !== player.y) {
+        player.x = px;
+        player.y = py;
+        points++;
+        trail.push({ x: px, y: py });
+        draw();
+        checkState();
+      }
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function checkState() {
+      if (player.x === end.x && player.y === end.y) {
+        showMsg(
+          `You Won!<br>Moves: ${points}<br><button onclick="restart()">Play Again</button>`
+        );
+        document.removeEventListener('keydown', keyHandler);
+      }
+    }
+
+    function showMsg(msg) {
+      const msgbox = document.querySelector('.msgbox');
+      msgbox.innerHTML = msg;
+      msgbox.style.visibility = 'visible';
+    }
+
+    function hideMsg() {
+      document.querySelector('.msgbox').style.visibility = 'hidden';
+    }
+
+    function restart() {
+      hideMsg();
+      setup();
+      draw();
+      document.addEventListener('keydown', keyHandler);
+    }
+
+    // Fix: Remove duplicate event listeners
+    function keyHandler(event) {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+        movePlayer(event.key);
+      }
+    }
+
+    // Fix: Remove previous listeners before adding new
+    function enableControls() {
+      document.removeEventListener('keydown', keyHandler);
+      document.addEventListener('keydown', keyHandler);
+    }
+
+    document.querySelector('.startbtn').addEventListener('click', function () {
+      hideMsg();
+      setup();
+      draw();
+      enableControls();
+    });
+    ['btnUp', 'btnDown', 'btnLeft', 'btnRight'].forEach((id) => {
+      document.getElementById(id).onclick = () => {
+        movePlayer('Arrow' + id.slice(3));
+      };
+    });
+
+    // Initial setup
+    setup();
+    draw();
+    enableControls();
+  </script>
+</body>
+</html>
+
